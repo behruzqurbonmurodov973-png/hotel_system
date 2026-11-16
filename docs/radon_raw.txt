@@ -1,0 +1,120 @@
+hotel/errors.py
+    LOC: 14
+    LLOC: 8
+    SLOC: 4
+    Comments: 0
+    Single comments: 4
+    Multi: 0
+    Blank: 6
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+hotel/repository.py
+    LOC: 37
+    LLOC: 24
+    SLOC: 26
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 10
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+hotel/__init__.py
+    LOC: 1
+    LLOC: 1
+    SLOC: 0
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 0
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+hotel/aggregator.py
+    LOC: 99
+    LLOC: 62
+    SLOC: 73
+    Comments: 0
+    Single comments: 3
+    Multi: 2
+    Blank: 21
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 2%
+hotel/pricing.py
+    LOC: 36
+    LLOC: 25
+    SLOC: 21
+    Comments: 0
+    Single comments: 4
+    Multi: 0
+    Blank: 11
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+hotel/observers.py
+    LOC: 47
+    LLOC: 35
+    SLOC: 28
+    Comments: 0
+    Single comments: 4
+    Multi: 0
+    Blank: 15
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+hotel/reports.py
+    LOC: 76
+    LLOC: 53
+    SLOC: 52
+    Comments: 2
+    Single comments: 2
+    Multi: 0
+    Blank: 22
+    - Comment Stats
+        (C % L): 3%
+        (C % S): 4%
+        (C + M % L): 3%
+hotel/models.py
+    LOC: 93
+    LLOC: 87
+    SLOC: 68
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 24
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+hotel/booking_service.py
+    LOC: 65
+    LLOC: 53
+    SLOC: 55
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 9
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+** Total **
+    LOC: 468
+    LLOC: 348
+    SLOC: 327
+    Comments: 2
+    Single comments: 21
+    Multi: 2
+    Blank: 118
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 1%
+        (C + M % L): 1%

@@ -1,0 +1,8 @@
+Oldin (if/elif):
+  standart       900,000
+  hafta_oxiri  1,020,000
+  mavsum       1,350,000
+Keyin (Strategy):
+  standart       900,000
+  hafta_oxiri  1,020,000
+  mavsum       1,350,000

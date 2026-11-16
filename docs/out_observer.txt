@@ -1,0 +1,5 @@
+Resepshn: 101-xona: tayyor -> band
+Resepshn: 101-xona: band -> tozalash kerak
+Resepshn: 101-xona: tozalash kerak -> tayyor
+Tozalash: 101-xona uchun vazifa yaratildi
+Email aziz@mail.uz: 101-xona tayyor

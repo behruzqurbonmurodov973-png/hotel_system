@@ -1,0 +1,15 @@
+hotel/observers.py:8:0: R0903: Too few public methods (1/2) (too-few-public-methods)
+hotel/observers.py:14:0: R0903: Too few public methods (1/2) (too-few-public-methods)
+hotel/observers.py:27:0: R0903: Too few public methods (1/2) (too-few-public-methods)
+hotel/observers.py:38:0: R0903: Too few public methods (1/2) (too-few-public-methods)
+************* Module hotel.reports
+hotel/reports.py:11:0: R0903: Too few public methods (1/2) (too-few-public-methods)
+hotel/reports.py:17:0: R0903: Too few public methods (1/2) (too-few-public-methods)
+hotel/reports.py:28:0: R0903: Too few public methods (1/2) (too-few-public-methods)
+hotel/reports.py:39:0: R0903: Too few public methods (1/2) (too-few-public-methods)
+************* Module hotel.models
+hotel/models.py:56:0: R0902: Too many instance attributes (10/7) (too-many-instance-attributes)
+
+-----------------------------------
+Your code has been rated at 9.38/10
+

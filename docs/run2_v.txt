@@ -1,0 +1,15 @@
+tests/test_hotel.py::test_tc01_search_excludes_booked_room PASSED
+tests/test_hotel.py::test_tc02_invalid_dates_rejected PASSED
+tests/test_hotel.py::test_tc03_conflict_detected PASSED
+tests/test_hotel.py::test_tc04_back_to_back_allowed PASSED
+tests/test_hotel.py::test_tc05_cancelled_booking_frees_room PASSED
+tests/test_hotel.py::test_tc06_observer_creates_cleaning_task PASSED
+tests/test_hotel.py::test_tc07_observer_notifies_waiting_guest PASSED
+tests/test_hotel.py::test_tc08_adapter_v1_parses_xml PASSED
+tests/test_hotel.py::test_tc09_adapter_v2_and_duplicate_message PASSED
+tests/test_hotel.py::test_tc10_timeout_marks_under_review PASSED
+tests/test_hotel.py::test_tc11_factory_method_reports PASSED
+tests/test_hotel.py::test_tc12_strategy_pricing PASSED
+tests/test_hotel.py::test_tc13_new_gateway_needs_no_service_change PASSED
+tests/test_hotel.py::test_tc14_search_performance PASSED
+============================== 14 passed in 0.16s ==============================

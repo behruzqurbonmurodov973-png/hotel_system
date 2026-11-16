@@ -1,0 +1,11 @@
+--- HTML hisobot ---
+<table><tr><th>bron</th><th>mehmon</th><th>xona</th><th>summa</th></tr><tr><td>1</td><td>Ali Valiyev</td><td>101</td><td>600000</td></tr><tr><td>2</td><td>Nodira Karimova</td><td>201</td><td>1800000</td></tr></table>
+--- CSV hisobot ---
+bron,mehmon,xona,summa
+1,Ali Valiyev,101,600000
+2,Nodira Karimova,201,1800000
+
+--- TXT hisobot ---
+1 | Ali Valiyev | 101 | 600000
+2 | Nodira Karimova | 201 | 1800000
+Xato: Noma'lum hisobot turi: pdf

@@ -1,0 +1,13 @@
+Name                       Stmts   Miss  Cover   Missing
+--------------------------------------------------------
+hotel/__init__.py              0      0   100%
+hotel/aggregator.py           50     11    78%   34, 44-46, 61, 82-87
+hotel/booking_service.py      51      0   100%
+hotel/errors.py                4      0   100%
+hotel/models.py               68      1    99%   43
+hotel/observers.py            24      0   100%
+hotel/pricing.py              21      0   100%
+hotel/reports.py              44      0   100%
+hotel/repository.py           22      0   100%
+--------------------------------------------------------
+TOTAL                        284     12    96%

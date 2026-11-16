@@ -1,0 +1,3 @@
+V1 (XML): EXT-1001 | Vali Aliyev | xona 102 | 2026-12-10 -> 2026-12-12 | tasdiqlangan
+V2 (JSON): EXT-2002 | Nodira Karimova | xona 201 | 2026-12-20 -> 2026-12-23 | tasdiqlangan
+Timeout holatida bron: tekshirilmoqda | jurnal: ['timeout: 10 soniyada javob kelmadi']
