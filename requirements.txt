@@ -1,0 +1,4 @@
+pytest
+coverage
+radon
+pylint

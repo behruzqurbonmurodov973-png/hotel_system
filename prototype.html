@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mehmonxona — prototip</title>
+<style>
+:root{--navy:#1f3a5f;--gold:#c8963e;--cream:#f6f1e7;--ink:#1d232b;--white:#fff;--line:#d9d2c3}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,"DejaVu Sans",Arial,sans-serif;color:var(--ink);background:var(--cream);font-size:15px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{background:var(--navy);color:#fff}
+header.top .wrap{display:flex;align-items:center;gap:24px;height:60px}
+.logo{font-weight:700;font-size:20px;letter-spacing:.3px;cursor:pointer}
+.logo span{color:var(--gold)}
+nav{display:flex;gap:18px;margin-left:auto;align-items:center}
+nav a{color:#fff;text-decoration:none;cursor:pointer;opacity:.9}
+nav a:hover{opacity:1;text-decoration:underline}
+.burger{display:none;margin-left:auto;font-size:26px;cursor:pointer}
+.btn{display:inline-block;border:0;border-radius:6px;padding:11px 20px;font-size:15px;cursor:pointer;background:var(--gold);color:#fff;font-weight:600;font-family:inherit}
+.btn.sec{background:transparent;color:var(--navy);border:1.5px solid var(--navy)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.v1 .btn.weak{background:#9a9a9a}
+.screen{display:none;padding:28px 0 40px}
+.screen.on{display:block}
+h1{font-size:34px;line-height:1.2;margin:0 0 10px;color:var(--navy)}
+h2{font-size:22px;margin:0 0 14px;color:var(--navy)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+label{display:block;font-size:13px;color:#555;margin-bottom:4px}
+input,select{width:100%;padding:10px;border:1px solid #b9b1a0;border-radius:6px;font-size:15px;font-family:inherit;background:#fff}
+.err{color:#b3261e;font-size:13px;min-height:18px;margin-bottom:6px}
+.img{background:#e5dcc8;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:44px;color:#8a7a55;min-height:120px}
+.hero .img{min-height:250px}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.cards3 .card .img{margin-bottom:10px}
+.catalog{display:grid;grid-template-columns:220px 1fr;gap:20px}
+.rooms{display:grid;gap:14px}
+.room{display:grid;grid-template-columns:200px 1fr auto;gap:16px;align-items:center}
+.room .img{min-height:110px}
+.price{font-size:20px;font-weight:700;color:var(--navy);text-align:right;margin-bottom:8px}
+.tag{display:inline-block;background:var(--cream);border-radius:20px;padding:2px 10px;font-size:12px;margin-right:6px}
+.login{max-width:400px;margin:20px auto}
+.link{color:var(--navy);text-decoration:underline;cursor:pointer;font-size:14px}
+.bookgrid{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}
+.row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--line)}
+.actions{display:flex;gap:10px;margin-top:14px}
+.done{max-width:520px;margin:20px auto;text-align:center}
+.ok{width:64px;height:64px;border-radius:50%;background:#2e7d4f;color:#fff;font-size:36px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.badge{display:inline-block;background:#e3f2e8;color:#1f6b3f;border-radius:20px;padding:3px 12px;font-weight:600;font-size:13px}
+.v1 .fix{display:none!important}
+.v2 .only1{display:none!important}
+footer{border-top:1px solid var(--line);padding:18px 0;color:#666;font-size:13px;text-align:center}
+.tip{font-size:12px;color:#777;margin-top:4px}
+@media (max-width:640px){
+ .wrap{padding:0 14px}
+ nav{display:none}.burger{display:block}
+ .hero,.catalog,.bookgrid,.cards3,.room{grid-template-columns:1fr}
+ .fields{grid-template-columns:1fr}.hero .img{min-height:150px}
+ h1{font-size:26px}.price{text-align:left}
+ .catalog aside{display:none}
+}
+/* WIREFRAME REJIMI: faqat tuzilma, rangsiz */
+.wire,.wire *{background:#fff!important;color:#222!important;border-color:#777!important;box-shadow:none!important;font-family:"DejaVu Sans",Arial,sans-serif!important}
+.wire header.top,.wire .card,.wire input,.wire select,.wire .btn,.wire .tag,.wire .badge{border:1.5px solid #777!important;border-radius:2px!important}
+.wire .btn{font-weight:400}
+.wire .img{border:1.5px solid #777!important;border-radius:0!important;font-size:0!important;
+ background:linear-gradient(to top right,transparent calc(50% - 1px),#777 50%,transparent calc(50% + 1px)),linear-gradient(to bottom right,transparent calc(50% - 1px),#777 50%,transparent calc(50% + 1px))!important}
+.wire .ok{border:1.5px solid #777!important;border-radius:50%!important}
+.wire .logo span{color:#222!important}
+.wire .err{color:#222!important;font-style:italic}
+</style>
+</head>
+<body class="v2">
+<header class="top"><div class="wrap">
+  <div class="logo" onclick="go('home')">Mehmon<span>xona</span></div>
+  <nav>
+    <a onclick="go('home')">Bosh sahifa</a><a onclick="go('catalog')">Xonalar</a><a onclick="go('home')">Bronlarim</a>
+    <a class="btn" style="padding:7px 16px" onclick="go('login')">Kirish</a>
+  </nav>
+  <div class="burger">☰</div>
+</div></header>
+
+<main class="wrap">
+<!-- 1. BOSH SAHIFA -->
+<section id="home" class="screen on">
+  <div class="hero">
+    <div>
+      <h1>Qulay mehmonxona — oson bron</h1>
+      <p>Sanani tanlang, bo‘sh xonani toping va bronni 3 daqiqada rasmiylashtiring.</p>
+      <div class="card">
+        <div class="fields">
+          <div><label>Kelish sanasi</label><input type="date" id="ci" value="2026-12-04" oninput="validate()"></div>
+          <div><label>Ketish sanasi</label><input type="date" id="co" value="2026-12-06" oninput="validate()"></div>
+          <div><label>Mehmonlar soni</label><select><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+        </div>
+        <div class="err" id="err"></div>
+        <button class="btn" id="searchBtn" onclick="search()">🔍 Qidirish</button>
+      </div>
+    </div>
+    <div class="img">🏨</div>
+  </div>
+  <div class="cards3">
+    <div class="card"><div class="img">🛏️</div><h2 style="font-size:18px">Standart</h2><p>2 kishilik, hammom, Wi-Fi</p><b>300 000 so‘m</b> / kecha</div>
+    <div class="card"><div class="img">🛋️</div><h2 style="font-size:18px">Lyuks</h2><p>3 kishilik, mehmonxona zali</p><b>600 000 so‘m</b> / kecha</div>
+    <div class="card"><div class="img">👨‍👩‍👧</div><h2 style="font-size:18px">Oilaviy</h2><p>4 kishilik, ikki yotoqxona</p><b>750 000 so‘m</b> / kecha</div>
+  </div>
+</section>
+
+<!-- 2. KIRISH -->
+<section id="login" class="screen">
+  <div class="card login">
+    <h2>Tizimga kirish</h2>
+    <label>Login (e-pochta)</label><input placeholder="ali@mail.uz"><br><br>
+    <label>Parol</label><input type="password" placeholder="••••••••"><br><br>
+    <button class="btn" style="width:100%" onclick="go('home')">Kirish</button>
+    <p style="text-align:center;margin:14px 0 0"><span class="link">Parolni unutdingizmi?</span> · <span class="link">Ro‘yxatdan o‘tish</span></p>
+  </div>
+</section>
+
+<!-- 3. XONALAR RO'YXATI -->
+<section id="catalog" class="screen">
+  <h2>Bo‘sh xonalar: <span id="range">4–6 dekabr</span></h2>
+  <div class="catalog">
+    <aside class="card"><h2 style="font-size:17px">Filtr</h2>
+      <label>Xona turi</label><select><option>Barchasi</option><option>Standart</option><option>Lyuks</option><option>Oilaviy</option></select><br><br>
+      <label>Narx (kechasiga)</label><select><option>Barchasi</option><option>300 000 gacha</option><option>600 000 gacha</option></select>
+    </aside>
+    <div class="rooms">
+      <div class="card room"><div class="img">🛏️</div><div><h2 style="font-size:18px;margin-bottom:6px">101-xona · Standart</h2><span class="tag">2 kishi</span><span class="tag">Wi-Fi</span><span class="tag">Hammom</span></div><div><div class="price">300 000 so‘m</div><button class="btn" onclick="go('book')">Bron qilish</button></div></div>
+      <div class="card room"><div class="img">🛏️</div><div><h2 style="font-size:18px;margin-bottom:6px">102-xona · Standart</h2><span class="tag">2 kishi</span><span class="tag">Wi-Fi</span><span class="tag">Hammom</span></div><div><div class="price">300 000 so‘m</div><button class="btn" onclick="go('book')">Bron qilish</button></div></div>
+      <div class="card room"><div class="img">🛋️</div><div><h2 style="font-size:18px;margin-bottom:6px">201-xona · Lyuks</h2><span class="tag">3 kishi</span><span class="tag">Wi-Fi</span><span class="tag">Zal</span></div><div><div class="price">600 000 so‘m</div><button class="btn" onclick="go('book')">Bron qilish</button></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. BRON FORMASI -->
+<section id="book" class="screen">
+  <div class="fix" style="margin-bottom:10px"><span class="link" onclick="go('catalog')">← Xonalarga qaytish</span></div>
+  <h2>Bronni rasmiylashtirish</h2>
+  <div class="bookgrid">
+    <div class="card"><div class="img" style="margin-bottom:12px">🛏️</div>
+      <div class="row"><span>Xona</span><b>101 · Standart</b></div>
+      <div class="row"><span>Kelish</span><b>4 dekabr 2026</b></div>
+      <div class="row"><span>Ketish</span><b>6 dekabr 2026</b></div>
+      <div class="row"><span>Kechalar</span><b>2</b></div>
+      <div class="row"><span>Jami</span><b>600 000 so‘m</b></div>
+    </div>
+    <div class="card">
+      <label>Ism-familiya</label><input id="fn" placeholder="Ali Valiyev"><br><br>
+      <label>Telefon</label><input id="ph" placeholder="+998 90 123 45 67"><br><br>
+      <label>E-pochta</label><input placeholder="ali@mail.uz"><div class="tip fix">Tasdiq xabari shu manzilga yuboriladi</div>
+      <div class="err" id="err2"></div>
+      <div class="actions">
+        <button class="btn sec fix" onclick="go('catalog')">Bekor qilish</button>
+        <button class="btn weak" onclick="confirmBooking()"><span class="fix">Bronni tasdiqlash</span><span class="only1">Tasdiqlash</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. TASDIQ (faqat yangi versiyada) -->
+<section id="done" class="screen">
+  <div class="card done">
+    <div class="ok">✓</div>
+    <h2>Bron qabul qilindi</h2>
+    <p><span class="badge">Tasdiqlangan</span></p>
+    <div class="row"><span>Bron raqami</span><b>BR-1024</b></div>
+    <div class="row"><span>Xona</span><b>101 · Standart</b></div>
+    <div class="row"><span>Sanalar</span><b>4–6 dekabr 2026</b></div>
+    <div class="row"><span>Jami</span><b>600 000 so‘m</b></div>
+    <p class="tip">Tasdiq xabari ali@mail.uz manziliga yuborildi.</p>
+    <button class="btn" onclick="go('home')">Bosh sahifaga</button>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">© 2026 «Mehmonxona» · Toshkent · +998 71 000 00 00</div></footer>
+
+<script>
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function validate(){
+  var ci=document.getElementById('ci').value, co=document.getElementById('co').value, bad=co<=ci;
+  var v2=document.body.classList.contains('v2');
+  document.getElementById('err').textContent = bad ? (v2 ? 'Ketish sanasi kelish sanasidan keyin bo‘lishi kerak' : 'Xato 400') : '';
+  document.getElementById('searchBtn').disabled = bad && v2;
+  return !bad;
+}
+function search(){ if(validate()) go('catalog'); }
+function confirmBooking(){
+  if(document.body.classList.contains('v2')){
+    if(!document.getElementById('fn').value.trim()){document.getElementById('err2').textContent='Ism-familiyani kiriting';return;}
+    go('done');
+  } else go('home');   // eski versiya: hech qanday xabarsiz bosh sahifaga qaytadi
+}
+</script>
+</body>
+</html>
