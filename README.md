@@ -1,11 +1,11 @@
 # Mehmonxona bron va joylashtirish tizimi
 
-Dasturiy injiniringga kirish fani, 3-topshiriq uchun namuna loyiha.
+Dasturiy injiniringga kirish fani, 3- va 4-topshiriq uchun loyiha.
 
 ## Tarkibi
-- `hotel/` — asosiy paket (Factory Method, Adapter, Observer, Strategy patternlari)
+- `hotel/` — asosiy paket (Factory Method, Adapter, Observer, Strategy patternlari; `security.py`, `controller.py`, `validators.py` — xavfsizlik)
 - `refactoring/pricing_before.py` — refaktoringdan oldingi kod
-- `tests/` — 14 ta test (pytest)
+- `tests/` — testlar (pytest)
 - `demo_*.py` — patternlar demosi
 - `prototype.html` — interaktiv prototip (brauzerda oching)
 
