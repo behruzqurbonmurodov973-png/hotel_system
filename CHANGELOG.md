@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versiyalash: [SemVer](h
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-12
+### Tuzatildi
+- CSV hisobotida formula in'eksiyasi (`=`, `+`, `-`, `@` bilan boshlanadigan qiymatlar) — Issue #1, TC-15.
+
 ## [1.0.0] - 2026-12-12
 ### Qo'shildi
 - `hotel/security.py`: parolni bcrypt bilan xeshlash, parol siyosati, 5 marta noto'g'ri kirishda 15 daqiqalik blok, sessiya tokeni, rollar asosida ruxsat (RBAC), harakatlar jurnali.
@@ -16,7 +20,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versiyalash: [SemVer](h
 - Mavjud bo'lmagan xona yoki bron ID'si `KeyError`/`AttributeError` o'rniga boshqariladigan xato beradi.
 - Bir vaqtdagi so'rovlarda bir xonaga ikki marta bron yaratilishi mumkin edi (poyga holati).
 ### Ma'lum muammolar
-- Hisobotni CSV ko'rinishida chiqarishda formula in'eksiyasi (Issue #1).
+- Hisobotni CSV ko'rinishida chiqarishda formula in'eksiyasi (Issue #1; 1.0.1 da tuzatildi).
 
 ## [0.3.0] - 2026-11-16
 ### Qo'shildi
