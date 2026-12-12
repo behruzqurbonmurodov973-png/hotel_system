@@ -8,6 +8,16 @@ from typing import Dict, List
 Rows = List[Dict[str, object]]
 
 
+_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
+
+
+def safe_cell(value):
+    """CSV in'eksiyasidan himoya: Excel formula deb qabul qiladigan matnning oldiga ' qo'yiladi."""
+    if isinstance(value, str) and value.startswith(_FORMULA_PREFIXES):
+        return "'" + value
+    return value
+
+
 class Report(ABC):  # Product
     @abstractmethod
     def render(self, rows: Rows) -> str:
@@ -32,7 +42,7 @@ class CsvReport(Report):
         buf = io.StringIO()
         writer = csv.DictWriter(buf, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows([{k: safe_cell(v) for k, v in row.items()} for row in rows])
         return buf.getvalue()
 
 
