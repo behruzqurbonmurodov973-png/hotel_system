@@ -54,6 +54,7 @@ class BookingService:
     def accept_external(self, message: str) -> Booking:
         """Agregatordan kelgan bronni qabul qiladi (takroriy xabarni e'tiborsiz qoldiradi)."""
         incoming = self.gateway.receive_booking(message)
+        validate_dates(incoming.check_in, incoming.check_out)
         existing = self.repo.find_by_external_id(incoming.external_id)
         if existing is not None:
             return existing

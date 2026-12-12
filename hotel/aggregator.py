@@ -6,8 +6,15 @@ from abc import ABC, abstractmethod
 from datetime import date
 from typing import Dict
 
-from .errors import AggregatorTimeout
+from .errors import AggregatorTimeout, InvalidMessageError
 from .models import Booking, Guest, Room
+
+
+def _required(value, name: str):
+    """Tashqi xabarda majburiy maydon bo'sh bo'lmasligini tekshiradi."""
+    if value is None or not str(value).strip():
+        raise ValueError(f"'{name}' maydoni yo'q")
+    return value
 
 
 class AggregatorGateway(ABC):
@@ -61,16 +68,22 @@ class AggregatorAdapterV1(AggregatorGateway):
         return True
 
     def receive_booking(self, message):
-        root = ET.fromstring(message)
-        return Booking(
-            booking_id=0,
-            guest=Guest(0, root.findtext("guest")),
-            room=self.rooms[int(root.findtext("room"))],
-            check_in=date.fromisoformat(root.findtext("checkin")),
-            check_out=date.fromisoformat(root.findtext("checkout")),
-            source="agregator-v1",
-            external_id=root.findtext("id"),
-        )
+        upper = message.upper()
+        if "<!DOCTYPE" in upper or "<!ENTITY" in upper:
+            raise InvalidMessageError("XML xabarda DOCTYPE/ENTITY taqiqlangan")
+        try:
+            root = ET.fromstring(message)
+            return Booking(
+                booking_id=0,
+                guest=Guest(0, _required(root.findtext("guest"), "guest")),
+                room=self.rooms[int(_required(root.findtext("room"), "room"))],
+                check_in=date.fromisoformat(_required(root.findtext("checkin"), "checkin")),
+                check_out=date.fromisoformat(_required(root.findtext("checkout"), "checkout")),
+                source="agregator-v1",
+                external_id=_required(root.findtext("id"), "id"),
+            )
+        except (ET.ParseError, KeyError, TypeError, ValueError) as exc:
+            raise InvalidMessageError(f"Noto'g'ri XML xabar: {exc!r}") from exc
 
 
 class AggregatorAdapterV2(AggregatorGateway):
@@ -87,13 +100,16 @@ class AggregatorAdapterV2(AggregatorGateway):
         return True
 
     def receive_booking(self, message):
-        data = json.loads(message)
-        return Booking(
-            booking_id=0,
-            guest=Guest(0, data["guest"]["name"]),
-            room=self.rooms[int(data["room"])],
-            check_in=date.fromisoformat(data["dates"]["from"]),
-            check_out=date.fromisoformat(data["dates"]["to"]),
-            source="agregator-v2",
-            external_id=data["booking_id"],
-        )
+        try:
+            data = json.loads(message)
+            return Booking(
+                booking_id=0,
+                guest=Guest(0, _required(data["guest"]["name"], "guest.name")),
+                room=self.rooms[int(data["room"])],
+                check_in=date.fromisoformat(data["dates"]["from"]),
+                check_out=date.fromisoformat(data["dates"]["to"]),
+                source="agregator-v2",
+                external_id=_required(data["booking_id"], "booking_id"),
+            )
+        except (KeyError, TypeError, ValueError) as exc:  # JSONDecodeError ham ValueError
+            raise InvalidMessageError(f"Noto'g'ri JSON xabar: {exc!r}") from exc
