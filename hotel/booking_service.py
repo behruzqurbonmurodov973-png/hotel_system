@@ -1,7 +1,8 @@
 from datetime import date
 from typing import List, Optional
 
-from .errors import AggregatorTimeout, BookingConflictError, InvalidDatesError
+from .errors import (AggregatorTimeout, BookingConflictError, BookingNotFoundError,
+                     InvalidDatesError, RoomNotFoundError)
 from .models import ApiLog, Booking, Guest, Room
 from .pricing import PricingStrategy, StandardPricing
 from .repository import BookingRepository
@@ -22,6 +23,12 @@ class BookingService:
         self.pricing = pricing or StandardPricing()
         self.log = log or ApiLog()
 
+    def _get_room(self, room_no: int) -> Room:
+        room = self.rooms.get(room_no)
+        if room is None:
+            raise RoomNotFoundError(f"{room_no}-xona mavjud emas")
+        return room
+
     def search_rooms(self, check_in: date, check_out: date) -> List[Room]:
         validate_dates(check_in, check_out)
         busy = self.repo.find_busy_room_nos(check_in, check_out)
@@ -32,7 +39,7 @@ class BookingService:
         validate_dates(check_in, check_out)
         if self.repo.find_overlapping(room_no, check_in, check_out):
             raise BookingConflictError(f"{room_no}-xona shu sanalarda band")
-        room = self.rooms[room_no]
+        room = self._get_room(room_no)
         booking = Booking(self.repo.next_id(), guest, room, check_in, check_out,
                           total_price=self.pricing.price(room.price_per_night, check_in, check_out))
         self.repo.save(booking)
@@ -49,6 +56,8 @@ class BookingService:
 
     def cancel_booking(self, booking_id: int, reason: str) -> None:
         booking = self.repo.find_by_id(booking_id)
+        if booking is None:
+            raise BookingNotFoundError(f"{booking_id}-bron topilmadi")
         booking.cancel(reason)
 
     def accept_external(self, message: str) -> Booking:

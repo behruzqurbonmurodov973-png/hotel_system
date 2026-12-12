@@ -12,3 +12,11 @@ class BookingConflictError(HotelError):
 
 class AggregatorTimeout(HotelError):
     """Agregator belgilangan vaqtda javob bermadi."""
+
+
+class RoomNotFoundError(HotelError):
+    """Berilgan raqamli xona mavjud emas."""
+
+
+class BookingNotFoundError(HotelError):
+    """Berilgan ID bilan bron topilmadi."""
