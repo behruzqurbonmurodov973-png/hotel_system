@@ -1,14 +1,14 @@
 """Xavfsizlik moduli: parolni xeshlash va parol siyosati (XT-01, NFR-07)."""
 import re
 import secrets
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
 from typing import Callable, Dict, Optional
 
 import bcrypt
 
-from .errors import AccountLockedError, AuthenticationError, WeakPasswordError
+from .errors import AccountLockedError, AuthenticationError, PermissionDenied, WeakPasswordError
 
 MIN_PASSWORD_LEN = 10
 MAX_PASSWORD_BYTES = 72  # bcrypt cheklovi
@@ -108,3 +108,32 @@ class AuthService:
 
     def logout(self, token: str) -> None:
         self._sessions.pop(token, None)
+
+
+# ---- Rollar asosida kirishni boshqarish (RBAC, FR-18, NFR-08) ----
+PERMISSIONS = {
+    Role.ADMINISTRATOR: {"booking.search", "booking.create", "booking.cancel", "room.set_status",
+                         "report.view", "audit.view"},
+    Role.TOZALASH: {"room.set_status"},
+    Role.BUXGALTER: {"report.view"},
+    Role.RAHBAR: {"report.view"},
+}
+
+
+def has_permission(user: User, permission: str) -> bool:
+    return permission in PERMISSIONS.get(user.role, set())
+
+
+def require_permission(user: User, permission: str) -> None:
+    if not has_permission(user, permission):
+        raise PermissionDenied(f"{user.role.value} roli uchun '{permission}' amali taqiqlangan")
+
+
+@dataclass
+class AuditLog:
+    """Harakatlar jurnali: kim, nima qildi va natijasi qanday (Repudiation tahdidiga qarshi)."""
+
+    entries: list = field(default_factory=list)
+
+    def record(self, when: datetime, login: str, action: str, outcome: str) -> None:
+        self.entries.append(f"{when:%Y-%m-%d %H:%M:%S} | {login} | {action} | {outcome}")
