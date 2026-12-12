@@ -20,3 +20,7 @@ class RoomNotFoundError(HotelError):
 
 class BookingNotFoundError(HotelError):
     """Berilgan ID bilan bron topilmadi."""
+
+
+class ValidationError(HotelError):
+    """Kiritilgan ma'lumot (mehmon ismi, telefon, e-pochta) noto'g'ri."""

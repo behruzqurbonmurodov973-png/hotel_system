@@ -6,7 +6,7 @@ from .errors import (AggregatorTimeout, BookingConflictError, BookingNotFoundErr
 from .models import ApiLog, Booking, Guest, Room
 from .pricing import PricingStrategy, StandardPricing
 from .repository import BookingRepository
-from .validators import validate_stay_length
+from .validators import validate_guest, validate_stay_length
 
 
 def validate_dates(check_in: date, check_out: date) -> None:
@@ -39,6 +39,7 @@ class BookingService:
     def create_booking(self, guest: Guest, room_no: int,
                        check_in: date, check_out: date) -> Booking:
         validate_dates(check_in, check_out)
+        validate_guest(guest)
         if self.repo.find_overlapping(room_no, check_in, check_out):
             raise BookingConflictError(f"{room_no}-xona shu sanalarda band")
         room = self._get_room(room_no)
