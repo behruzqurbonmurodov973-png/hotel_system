@@ -1,0 +1,42 @@
+.......FF                                                                [100%]
+=================================== FAILURES ===================================
+_____________ test_stay_length_boundaries[TC-29-31-kecha-chegara] ______________
+
+service = <hotel.booking_service.BookingService object at 0x7fac475d1a00>
+guest = Guest(guest_id=1, full_name='Ali Valiyev', phone='+998901234567', email='ali@mail.uz')
+nights = 31, accepted = False
+
+    @pytest.mark.parametrize("nights, accepted", CASES)
+    def test_stay_length_boundaries(service, guest, nights, accepted):
+        check_in = d(1)
+        check_out = check_in + timedelta(days=nights)
+        if accepted:
+            booking = service.create_booking(guest, 101, check_in, check_out)
+            assert booking.status == BookingStatus.TASDIQLANGAN
+        else:
+>           with pytest.raises(InvalidDatesError):
+E           Failed: DID NOT RAISE InvalidDatesError
+
+tests/test_blackbox_stay.py:36: Failed
+________________ test_stay_length_boundaries[TC-30-365-kecha-C] ________________
+
+service = <hotel.booking_service.BookingService object at 0x7fac475d1a90>
+guest = Guest(guest_id=1, full_name='Ali Valiyev', phone='+998901234567', email='ali@mail.uz')
+nights = 365, accepted = False
+
+    @pytest.mark.parametrize("nights, accepted", CASES)
+    def test_stay_length_boundaries(service, guest, nights, accepted):
+        check_in = d(1)
+        check_out = check_in + timedelta(days=nights)
+        if accepted:
+            booking = service.create_booking(guest, 101, check_in, check_out)
+            assert booking.status == BookingStatus.TASDIQLANGAN
+        else:
+>           with pytest.raises(InvalidDatesError):
+E           Failed: DID NOT RAISE InvalidDatesError
+
+tests/test_blackbox_stay.py:36: Failed
+=========================== short test summary info ============================
+FAILED tests/test_blackbox_stay.py::test_stay_length_boundaries[TC-29-31-kecha-chegara]
+FAILED tests/test_blackbox_stay.py::test_stay_length_boundaries[TC-30-365-kecha-C]
+2 failed, 7 passed in 0.02s

@@ -1,0 +1,408 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python
+cachedir: .pytest_cache
+rootdir: /home/claude/hotel_system
+plugins: platformdirs-4.13.0
+collecting ... collected 26 items
+
+tests/test_hotel.py::test_tc01_search_excludes_booked_room PASSED        [  3%]
+tests/test_hotel.py::test_tc02_invalid_dates_rejected PASSED             [  7%]
+tests/test_hotel.py::test_tc03_conflict_detected PASSED                  [ 11%]
+tests/test_hotel.py::test_tc04_back_to_back_allowed PASSED               [ 15%]
+tests/test_hotel.py::test_tc05_cancelled_booking_frees_room PASSED       [ 19%]
+tests/test_hotel.py::test_tc06_observer_creates_cleaning_task PASSED     [ 23%]
+tests/test_hotel.py::test_tc07_observer_notifies_waiting_guest PASSED    [ 26%]
+tests/test_hotel.py::test_tc08_adapter_v1_parses_xml PASSED              [ 30%]
+tests/test_hotel.py::test_tc09_adapter_v2_and_duplicate_message PASSED   [ 34%]
+tests/test_hotel.py::test_tc10_timeout_marks_under_review PASSED         [ 38%]
+tests/test_hotel.py::test_tc11_factory_method_reports PASSED             [ 42%]
+tests/test_hotel.py::test_tc12_strategy_pricing PASSED                   [ 46%]
+tests/test_hotel.py::test_tc13_new_gateway_needs_no_service_change PASSED [ 50%]
+tests/test_hotel.py::test_tc14_search_performance PASSED                 [ 53%]
+tests/test_security_defects.py::test_tc15_csv_formula_injection FAILED   [ 57%]
+tests/test_security_defects.py::test_tc16_unknown_room_is_controlled_error FAILED [ 61%]
+tests/test_security_defects.py::test_tc17_cancel_unknown_booking FAILED  [ 65%]
+tests/test_security_defects.py::test_tc18_max_stay_limit FAILED          [ 69%]
+tests/test_security_defects.py::test_tc19_guest_data_validated FAILED    [ 73%]
+tests/test_security_defects.py::test_tc20_bad_xml_message[<booking><id>E1</id></booking>] FAILED [ 76%]
+tests/test_security_defects.py::test_tc20_bad_xml_message[<booking] FAILED [ 80%]
+tests/test_security_defects.py::test_tc20_bad_xml_message[message2] FAILED [ 84%]
+tests/test_security_defects.py::test_tc20b_bad_json_message[{] FAILED    [ 88%]
+tests/test_security_defects.py::test_tc20b_bad_json_message[{"booking_id": "E2"}] FAILED [ 92%]
+tests/test_security_defects.py::test_tc20b_bad_json_message[message2] FAILED [ 96%]
+tests/test_security_defects.py::test_tc21_concurrent_booking_no_double_booking FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________________ test_tc15_csv_formula_injection ________________________
+
+    def test_tc15_csv_formula_injection():
+        """TC-15: hisobotdagi qiymat formula bilan boshlansa, Excel uni bajarmasligi kerak."""
+        rows = [{"bron": 1, "mehmon": '=HYPERLINK("http://evil.example","bosing")', "xona": 101},
+                {"bron": 2, "mehmon": "@SUM(1+1)", "xona": 102}]
+        text = get_creator("csv").generate(rows)
+        cells = [c for line in csv.reader(io.StringIO(text)) for c in line]
+>       assert not [c for c in cells if c and c[0] in "=+-@"]
+E       assert not ['=HYPERLINK("http://evil.example","bosing")', '@SUM(1+1)']
+
+tests/test_security_defects.py:27: AssertionError
+__________________ test_tc16_unknown_room_is_controlled_error __________________
+
+service = <hotel.booking_service.BookingService object at 0x7fbfbc0f6c60>
+guest = Guest(guest_id=1, full_name='Ali Valiyev', phone='+998901234567', email='ali@mail.uz')
+
+    def test_tc16_unknown_room_is_controlled_error(service, guest):
+        """TC-16: mavjud bo'lmagan xona raqami boshqariladigan xato beradi (KeyError emas)."""
+        with pytest.raises(HotelError):
+>           service.create_booking(guest, 999, d(1), d(3))
+
+tests/test_security_defects.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <hotel.booking_service.BookingService object at 0x7fbfbc0f6c60>
+guest = Guest(guest_id=1, full_name='Ali Valiyev', phone='+998901234567', email='ali@mail.uz')
+room_no = 999, check_in = datetime.date(2026, 12, 1)
+check_out = datetime.date(2026, 12, 3)
+
+    def create_booking(self, guest: Guest, room_no: int,
+                       check_in: date, check_out: date) -> Booking:
+        validate_dates(check_in, check_out)
+        if self.repo.find_overlapping(room_no, check_in, check_out):
+            raise BookingConflictError(f"{room_no}-xona shu sanalarda band")
+>       room = self.rooms[room_no]
+               ^^^^^^^^^^^^^^^^^^^
+E       KeyError: 999
+
+hotel/booking_service.py:35: KeyError
+_______________________ test_tc17_cancel_unknown_booking _______________________
+
+service = <hotel.booking_service.BookingService object at 0x7fbfbc0f7950>
+
+    def test_tc17_cancel_unknown_booking(service):
+        """TC-17: mavjud bo'lmagan bronni bekor qilish boshqariladigan xato beradi."""
+        with pytest.raises(HotelError):
+>           service.cancel_booking(12345, "sabab")
+
+tests/test_security_defects.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <hotel.booking_service.BookingService object at 0x7fbfbc0f7950>
+booking_id = 12345, reason = 'sabab'
+
+    def cancel_booking(self, booking_id: int, reason: str) -> None:
+        booking = self.repo.find_by_id(booking_id)
+>       booking.cancel(reason)
+        ^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'cancel'
+
+hotel/booking_service.py:52: AttributeError
+___________________________ test_tc18_max_stay_limit ___________________________
+
+service = <hotel.booking_service.BookingService object at 0x7fbfbbec4680>
+guest = Guest(guest_id=1, full_name='Ali Valiyev', phone='+998901234567', email='ali@mail.uz')
+
+    def test_tc18_max_stay_limit(service, guest):
+        """TC-18: 100 yillik bron rad etiladi (xizmatni to'xtatish hujumining oldini olish)."""
+>       with pytest.raises(HotelError):
+E       Failed: DID NOT RAISE HotelError
+
+tests/test_security_defects.py:44: Failed
+________________________ test_tc19_guest_data_validated ________________________
+
+service = <hotel.booking_service.BookingService object at 0x7fbfbbec6f90>
+
+    def test_tc19_guest_data_validated(service):
+        """TC-19: bo'sh ism va noto'g'ri e-pochta bilan bron yaratib bo'lmaydi."""
+>       with pytest.raises(HotelError):
+E       Failed: DID NOT RAISE HotelError
+
+tests/test_security_defects.py:52: Failed
+__________ test_tc20_bad_xml_message[<booking><id>E1</id></booking>] ___________
+
+rooms = [<hotel.models.Room object at 0x7fbfbbec5ee0>, <hotel.models.Room object at 0x7fbfbbec6450>, <hotel.models.Room object at 0x7fbfbbec7080>]
+message = '<booking><id>E1</id></booking>'
+
+    @pytest.mark.parametrize("message", [
+        "<booking><id>E1</id></booking>",
+        "<booking",
+        '<!DOCTYPE b [<!ENTITY a "x">]><booking><id>E1</id><guest>&a;</guest><room>101</room>'
+        "<checkin>2026-12-10</checkin><checkout>2026-12-12</checkout></booking>",
+    ])
+    def test_tc20_bad_xml_message(rooms, message):
+        """TC-20: noto'g'ri yoki xavfli XML xabar boshqariladigan xato bilan rad etiladi."""
+        adapter = AggregatorAdapterV1(LegacyClientV1(), {r.room_no: r for r in rooms})
+        service = BookingService(rooms, BookingRepository(), gateway=adapter)
+        with pytest.raises(HotelError):
+>           service.accept_external(message)
+
+tests/test_security_defects.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+hotel/booking_service.py:56: in accept_external
+    incoming = self.gateway.receive_booking(message)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <hotel.aggregator.AggregatorAdapterV1 object at 0x7fbfbbec7cb0>
+message = '<booking><id>E1</id></booking>'
+
+    def receive_booking(self, message):
+        root = ET.fromstring(message)
+        return Booking(
+            booking_id=0,
+            guest=Guest(0, root.findtext("guest")),
+>           room=self.rooms[int(root.findtext("room"))],
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+            check_in=date.fromisoformat(root.findtext("checkin")),
+            check_out=date.fromisoformat(root.findtext("checkout")),
+            source="agregator-v1",
+            external_id=root.findtext("id"),
+        )
+E       TypeError: int() argument must be a string, a bytes-like object or a real number, not 'NoneType'
+
+hotel/aggregator.py:68: TypeError
+_____________________ test_tc20_bad_xml_message[<booking] ______________________
+
+rooms = [<hotel.models.Room object at 0x7fbfbc0f5370>, <hotel.models.Room object at 0x7fbfbc0f5310>, <hotel.models.Room object at 0x7fbfbc0f76b0>]
+message = '<booking'
+
+    @pytest.mark.parametrize("message", [
+        "<booking><id>E1</id></booking>",
+        "<booking",
+        '<!DOCTYPE b [<!ENTITY a "x">]><booking><id>E1</id><guest>&a;</guest><room>101</room>'
+        "<checkin>2026-12-10</checkin><checkout>2026-12-12</checkout></booking>",
+    ])
+    def test_tc20_bad_xml_message(rooms, message):
+        """TC-20: noto'g'ri yoki xavfli XML xabar boshqariladigan xato bilan rad etiladi."""
+        adapter = AggregatorAdapterV1(LegacyClientV1(), {r.room_no: r for r in rooms})
+        service = BookingService(rooms, BookingRepository(), gateway=adapter)
+        with pytest.raises(HotelError):
+>           service.accept_external(message)
+
+tests/test_security_defects.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+hotel/booking_service.py:56: in accept_external
+    incoming = self.gateway.receive_booking(message)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel/aggregator.py:64: in receive_booking
+    root = ET.fromstring(message)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '<booking'
+parser = <xml.etree.ElementTree.XMLParser object at 0x7fbfbbeac860>
+
+    def XML(text, parser=None):
+        """Parse XML document from string constant.
+    
+        This function can be used to embed "XML Literals" in Python code.
+    
+        *text* is a string containing XML data, *parser* is an
+        optional parser instance, defaulting to the standard XMLParser.
+    
+        Returns an Element instance.
+    
+        """
+        if not parser:
+            parser = XMLParser(target=TreeBuilder())
+        parser.feed(text)
+>       return parser.close()
+               ^^^^^^^^^^^^^^
+E       xml.etree.ElementTree.ParseError: unclosed token: line 1, column 0
+
+/usr/lib/python3.12/xml/etree/ElementTree.py:1336: ParseError
+_____________________ test_tc20_bad_xml_message[message2] ______________________
+
+rooms = [<hotel.models.Room object at 0x7fbfbc0f67e0>, <hotel.models.Room object at 0x7fbfbc0f77a0>, <hotel.models.Room object at 0x7fbfbc0f48f0>]
+message = '<!DOCTYPE b [<!ENTITY a "x">]><booking><id>E1</id><guest>&a;</guest><room>101</room><checkin>2026-12-10</checkin><checkout>2026-12-12</checkout></booking>'
+
+    @pytest.mark.parametrize("message", [
+        "<booking><id>E1</id></booking>",
+        "<booking",
+        '<!DOCTYPE b [<!ENTITY a "x">]><booking><id>E1</id><guest>&a;</guest><room>101</room>'
+        "<checkin>2026-12-10</checkin><checkout>2026-12-12</checkout></booking>",
+    ])
+    def test_tc20_bad_xml_message(rooms, message):
+        """TC-20: noto'g'ri yoki xavfli XML xabar boshqariladigan xato bilan rad etiladi."""
+        adapter = AggregatorAdapterV1(LegacyClientV1(), {r.room_no: r for r in rooms})
+        service = BookingService(rooms, BookingRepository(), gateway=adapter)
+>       with pytest.raises(HotelError):
+E       Failed: DID NOT RAISE HotelError
+
+tests/test_security_defects.py:68: Failed
+________________________ test_tc20b_bad_json_message[{] ________________________
+
+rooms = [<hotel.models.Room object at 0x7fbfbbec6f60>, <hotel.models.Room object at 0x7fbfbbec7770>, <hotel.models.Room object at 0x7fbfbbec7740>]
+message = '{'
+
+    @pytest.mark.parametrize("message", [
+        "{",
+        json.dumps({"booking_id": "E2"}),
+        json.dumps({"booking_id": "E2", "guest": {"name": "X"}, "room": 777,
+                    "dates": {"from": "2026-12-20", "to": "2026-12-23"}}),
+    ])
+    def test_tc20b_bad_json_message(rooms, message):
+        """TC-20b: noto'g'ri JSON xabar (yo'q maydon, mavjud bo'lmagan xona) rad etiladi."""
+        adapter = AggregatorAdapterV2(ClientV2(), {r.room_no: r for r in rooms})
+        service = BookingService(rooms, BookingRepository(), gateway=adapter)
+        with pytest.raises(HotelError):
+>           service.accept_external(message)
+
+tests/test_security_defects.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+hotel/booking_service.py:56: in accept_external
+    incoming = self.gateway.receive_booking(message)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+hotel/aggregator.py:90: in receive_booking
+    data = json.loads(message)
+           ^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7fbfbc9bdee0>, s = '{', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+>           obj, end = self.scan_once(s, idx)
+                       ^^^^^^^^^^^^^^^^^^^^^^
+E           json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+
+/usr/lib/python3.12/json/decoder.py:353: JSONDecodeError
+______________ test_tc20b_bad_json_message[{"booking_id": "E2"}] _______________
+
+rooms = [<hotel.models.Room object at 0x7fbfbbec6900>, <hotel.models.Room object at 0x7fbfbbec4f20>, <hotel.models.Room object at 0x7fbfbbec5dc0>]
+message = '{"booking_id": "E2"}'
+
+    @pytest.mark.parametrize("message", [
+        "{",
+        json.dumps({"booking_id": "E2"}),
+        json.dumps({"booking_id": "E2", "guest": {"name": "X"}, "room": 777,
+                    "dates": {"from": "2026-12-20", "to": "2026-12-23"}}),
+    ])
+    def test_tc20b_bad_json_message(rooms, message):
+        """TC-20b: noto'g'ri JSON xabar (yo'q maydon, mavjud bo'lmagan xona) rad etiladi."""
+        adapter = AggregatorAdapterV2(ClientV2(), {r.room_no: r for r in rooms})
+        service = BookingService(rooms, BookingRepository(), gateway=adapter)
+        with pytest.raises(HotelError):
+>           service.accept_external(message)
+
+tests/test_security_defects.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+hotel/booking_service.py:56: in accept_external
+    incoming = self.gateway.receive_booking(message)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <hotel.aggregator.AggregatorAdapterV2 object at 0x7fbfbbec5d00>
+message = '{"booking_id": "E2"}'
+
+    def receive_booking(self, message):
+        data = json.loads(message)
+        return Booking(
+            booking_id=0,
+>           guest=Guest(0, data["guest"]["name"]),
+                           ^^^^^^^^^^^^^
+            room=self.rooms[int(data["room"])],
+            check_in=date.fromisoformat(data["dates"]["from"]),
+            check_out=date.fromisoformat(data["dates"]["to"]),
+            source="agregator-v2",
+            external_id=data["booking_id"],
+        )
+E       KeyError: 'guest'
+
+hotel/aggregator.py:93: KeyError
+____________________ test_tc20b_bad_json_message[message2] _____________________
+
+rooms = [<hotel.models.Room object at 0x7fbfbbec6ed0>, <hotel.models.Room object at 0x7fbfbbec79e0>, <hotel.models.Room object at 0x7fbfbbec7530>]
+message = '{"booking_id": "E2", "guest": {"name": "X"}, "room": 777, "dates": {"from": "2026-12-20", "to": "2026-12-23"}}'
+
+    @pytest.mark.parametrize("message", [
+        "{",
+        json.dumps({"booking_id": "E2"}),
+        json.dumps({"booking_id": "E2", "guest": {"name": "X"}, "room": 777,
+                    "dates": {"from": "2026-12-20", "to": "2026-12-23"}}),
+    ])
+    def test_tc20b_bad_json_message(rooms, message):
+        """TC-20b: noto'g'ri JSON xabar (yo'q maydon, mavjud bo'lmagan xona) rad etiladi."""
+        adapter = AggregatorAdapterV2(ClientV2(), {r.room_no: r for r in rooms})
+        service = BookingService(rooms, BookingRepository(), gateway=adapter)
+        with pytest.raises(HotelError):
+>           service.accept_external(message)
+
+tests/test_security_defects.py:83: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+hotel/booking_service.py:56: in accept_external
+    incoming = self.gateway.receive_booking(message)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <hotel.aggregator.AggregatorAdapterV2 object at 0x7fbfbbec5a00>
+message = '{"booking_id": "E2", "guest": {"name": "X"}, "room": 777, "dates": {"from": "2026-12-20", "to": "2026-12-23"}}'
+
+    def receive_booking(self, message):
+        data = json.loads(message)
+        return Booking(
+            booking_id=0,
+            guest=Guest(0, data["guest"]["name"]),
+>           room=self.rooms[int(data["room"])],
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            check_in=date.fromisoformat(data["dates"]["from"]),
+            check_out=date.fromisoformat(data["dates"]["to"]),
+            source="agregator-v2",
+            external_id=data["booking_id"],
+        )
+E       KeyError: 777
+
+hotel/aggregator.py:94: KeyError
+________________ test_tc21_concurrent_booking_no_double_booking ________________
+
+rooms = [<hotel.models.Room object at 0x7fbfbbec6d20>, <hotel.models.Room object at 0x7fbfbbec7140>, <hotel.models.Room object at 0x7fbfbbec7170>]
+guest = Guest(guest_id=1, full_name='Ali Valiyev', phone='+998901234567', email='ali@mail.uz')
+
+    def test_tc21_concurrent_booking_no_double_booking(rooms, guest):
+        """TC-21: ikki oqim bir vaqtda bitta xonani bron qilsa, faqat bittasi o'tadi (FR-05)."""
+        service = BookingService(rooms, SlowRepository())
+        results = []
+    
+        def worker():
+            try:
+                results.append(service.create_booking(guest, 101, d(1), d(3)))
+            except HotelError:
+                results.append(None)
+    
+        threads = [threading.Thread(target=worker) for _ in range(2)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        confirmed = [b for b in service.repo._bookings if b.status == BookingStatus.TASDIQLANGAN]
+>       assert len(confirmed) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([Booking(booking_id=1, guest=Guest(guest_id=1, full_name='Ali Valiyev', phone='+998901234567', email='ali@mail.uz'), room=<hotel.models.Room object at 0x7fbfbbec6d20>, check_in=datetime.date(2026, 12, 1), check_out=datetime.date(2026, 12, 3), total_price=600000, status=<BookingStatus.TASDIQLANGAN: 'tasdiqlangan'>, source='ichki', external_id=None, cancel_reason=''), Booking(booking_id=2, guest=Guest(guest_id=1, full_name='Ali Valiyev', phone='+998901234567', email='ali@mail.uz'), room=<hotel.models.Room object at 0x7fbfbbec6d20>, check_in=datetime.date(2026, 12, 1), check_out=datetime.date(2026, 12, 3), total_price=600000, status=<BookingStatus.TASDIQLANGAN: 'tasdiqlangan'>, source='ichki', external_id=None, cancel_reason='')])
+
+tests/test_security_defects.py:112: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_security_defects.py::test_tc15_csv_formula_injection - asse...
+FAILED tests/test_security_defects.py::test_tc16_unknown_room_is_controlled_error
+FAILED tests/test_security_defects.py::test_tc17_cancel_unknown_booking - Att...
+FAILED tests/test_security_defects.py::test_tc18_max_stay_limit - Failed: DID...
+FAILED tests/test_security_defects.py::test_tc19_guest_data_validated - Faile...
+FAILED tests/test_security_defects.py::test_tc20_bad_xml_message[<booking><id>E1</id></booking>]
+FAILED tests/test_security_defects.py::test_tc20_bad_xml_message[<booking] - ...
+FAILED tests/test_security_defects.py::test_tc20_bad_xml_message[message2] - ...
+FAILED tests/test_security_defects.py::test_tc20b_bad_json_message[{] - json....
+FAILED tests/test_security_defects.py::test_tc20b_bad_json_message[{"booking_id": "E2"}]
+FAILED tests/test_security_defects.py::test_tc20b_bad_json_message[message2]
+FAILED tests/test_security_defects.py::test_tc21_concurrent_booking_no_double_booking
+======================== 12 failed, 14 passed in 0.27s =========================
