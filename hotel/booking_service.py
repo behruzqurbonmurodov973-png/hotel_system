@@ -6,11 +6,13 @@ from .errors import (AggregatorTimeout, BookingConflictError, BookingNotFoundErr
 from .models import ApiLog, Booking, Guest, Room
 from .pricing import PricingStrategy, StandardPricing
 from .repository import BookingRepository
+from .validators import validate_stay_length
 
 
 def validate_dates(check_in: date, check_out: date) -> None:
     if check_out <= check_in:
         raise InvalidDatesError("Ketish sanasi kelish sanasidan keyin bo'lishi kerak")
+    validate_stay_length(check_in, check_out)
 
 
 class BookingService:
