@@ -1,9 +1,14 @@
 """Xavfsizlik moduli: parolni xeshlash va parol siyosati (XT-01, NFR-07)."""
 import re
+import secrets
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Callable, Dict, Optional
 
 import bcrypt
 
-from .errors import WeakPasswordError
+from .errors import AccountLockedError, AuthenticationError, WeakPasswordError
 
 MIN_PASSWORD_LEN = 10
 MAX_PASSWORD_BYTES = 72  # bcrypt cheklovi
@@ -35,3 +40,71 @@ class PasswordHasher:
     @staticmethod
     def verify(password: str, hashed: str) -> bool:
         return bcrypt.checkpw(password.encode("utf-8"), hashed.encode("ascii"))
+
+
+class Role(Enum):
+    ADMINISTRATOR = "administrator"
+    TOZALASH = "tozalash"
+    BUXGALTER = "buxgalter"
+    RAHBAR = "rahbar"
+
+
+@dataclass
+class User:
+    login: str
+    password_hash: str
+    role: Role
+    failed_attempts: int = 0
+    locked_until: Optional[datetime] = None
+
+
+class AuthService:
+    """Autentifikatsiya: parol tekshiruvi, 5 marta xatoda 15 daqiqalik blok (XT-02), sessiya tokeni."""
+
+    MAX_ATTEMPTS = 5
+    LOCK_MINUTES = 15
+    GENERIC_ERROR = "Login yoki parol noto'g'ri"
+
+    def __init__(self, hasher: Optional[PasswordHasher] = None,
+                 clock: Callable[[], datetime] = datetime.now):
+        self.hasher = hasher or PasswordHasher()
+        self.clock = clock
+        self._users: Dict[str, User] = {}
+        self._sessions: Dict[str, str] = {}
+        # Mavjud bo'lmagan login uchun ham xesh tekshiriladi: javob vaqti bir xil bo'lishi uchun
+        self._dummy_hash = self.hasher.hash("Dummy-parol-0")
+
+    def register(self, login: str, password: str, role: Role) -> User:
+        validate_password(password)
+        user = User(login, self.hasher.hash(password), role)
+        self._users[login] = user
+        return user
+
+    def login(self, login: str, password: str) -> str:
+        user = self._users.get(login)
+        if user is None:
+            self.hasher.verify(password, self._dummy_hash)
+            raise AuthenticationError(self.GENERIC_ERROR)
+        now = self.clock()
+        if user.locked_until is not None and now < user.locked_until:
+            raise AccountLockedError(f"Hisob {self.LOCK_MINUTES} daqiqaga bloklangan")
+        if not self.hasher.verify(password, user.password_hash):
+            user.failed_attempts += 1
+            if user.failed_attempts >= self.MAX_ATTEMPTS:
+                user.locked_until = now + timedelta(minutes=self.LOCK_MINUTES)
+                user.failed_attempts = 0
+            raise AuthenticationError(self.GENERIC_ERROR)
+        user.failed_attempts = 0
+        user.locked_until = None
+        token = secrets.token_urlsafe(32)
+        self._sessions[token] = login
+        return token
+
+    def user_for(self, token: str) -> User:
+        login = self._sessions.get(token)
+        if login is None:
+            raise AuthenticationError("Sessiya yaroqsiz yoki tugagan")
+        return self._users[login]
+
+    def logout(self, token: str) -> None:
+        self._sessions.pop(token, None)
