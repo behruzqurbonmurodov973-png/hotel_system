@@ -59,7 +59,7 @@ class User:
 
 
 class AuthService:
-    """Autentifikatsiya: parol tekshiruvi, 5 marta xatoda 15 daqiqalik blok (XT-02), sessiya tokeni."""
+    """Autentifikatsiya: parol tekshiruvi, 5 marta xatoda 15 daqiqalik blok (XT-02), sessiya."""
 
     MAX_ATTEMPTS = 5
     LOCK_MINUTES = 15

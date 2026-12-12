@@ -24,7 +24,7 @@ _EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$")
 
 
 def validate_guest(guest: Guest) -> None:
-    """Mehmon ismi majburiy; telefon va e-pochta ko'rsatilgan bo'lsa, formati to'g'ri bo'lishi kerak."""
+    """Ism majburiy; telefon va e-pochta ko'rsatilgan bo'lsa, formati to'g'ri bo'lishi kerak."""
     name = guest.full_name.strip()
     if not 2 <= len(name) <= 100:
         raise ValidationError("Ism-familiya 2 dan 100 gacha belgidan iborat bo'lishi kerak")
