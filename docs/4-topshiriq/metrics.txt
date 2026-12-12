@@ -1,5 +1,5 @@
-Commitlar soni (git rev-list --count --all): 19 (4-topshiriq tarmoqlarigacha)
-Mualliflar (git shortlog -sn --all): Qurbonmurodov Behruz 16, behruzqurbonmurodov973-png 3
+Commitlar soni (git rev-list --count --all): 22
+Mualliflar (git shortlog -sn --all): Qurbonmurodov Behruz 19, behruzqurbonmurodov973-png 3
 Kod hajmi hotel/ (radon raw, SLOC): 540; tests/: 395
 Churn hotel/ + tests/ (qo'shilgan + o'chirilgan): 1404 + 50 = 1454; 4-topshiriq davrida: 748 + 50 = 798
 Siklomatik murakkablik (radon cc): o'rtacha 1.98; eng katta 6 (validate_guest, validate_password, AuthService.login)
