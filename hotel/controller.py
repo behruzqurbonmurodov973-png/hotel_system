@@ -10,7 +10,8 @@ from .security import AuditLog, AuthService, User, require_permission
 
 
 class BookingController:
-    def __init__(self, service: BookingService, auth: AuthService, audit: Optional[AuditLog] = None):
+    def __init__(self, service: BookingService, auth: AuthService,
+                 audit: Optional[AuditLog] = None):
         self.service = service
         self.auth = auth
         self.audit = audit or AuditLog()
@@ -58,4 +59,3 @@ class BookingController:
     def audit_entries(self, token: str) -> list:
         self._authorize(token, "audit.view")
         return list(self.audit.entries)
-

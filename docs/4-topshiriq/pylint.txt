@@ -1,0 +1,15 @@
+************* Module hotel.aggregator
+hotel/aggregator.py:63:0: C0301: Line too long (101/100) (line-too-long)
+hotel/aggregator.py:38:19: W0613: Unused argument 'xml' (unused-argument)
+hotel/aggregator.py:50:19: W0613: Unused argument 'payload' (unused-argument)
+************* Module hotel.booking_service
+hotel/booking_service.py:50:0: C0301: Line too long (104/100) (line-too-long)
+hotel/booking_service.py:77:0: C0301: Line too long (104/100) (line-too-long)
+************* Module hotel.controller
+hotel/controller.py:1:0: C0301: Line too long (104/100) (line-too-long)
+************* Module hotel.models
+hotel/models.py:56:0: R0902: Too many instance attributes (10/7) (too-many-instance-attributes)
+
+-----------------------------------------------------------------------------------------------------
+Your code has been rated at 9.86/10 (previous run: 9.77/10, +0.08) -- below fail-under threshold (10)
+

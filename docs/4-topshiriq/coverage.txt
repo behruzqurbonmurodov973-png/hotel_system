@@ -1,0 +1,16 @@
+Name                       Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------------
+hotel/__init__.py              0      0      0      0   100%
+hotel/aggregator.py           63     11      8      1    80%   41, 51-53, 68, 95-100
+hotel/booking_service.py      66      0     14      0   100%
+hotel/controller.py           47      1      2      1    96%   47
+hotel/errors.py               12      0      0      0   100%
+hotel/models.py               68      1      2      0    99%   43
+hotel/observers.py            24      0      4      1    96%   22->exit
+hotel/pricing.py              21      0      2      0   100%
+hotel/reports.py              49      0      6      0   100%
+hotel/repository.py           24      0      2      1    96%   20->exit
+hotel/security.py             93      0     22      0   100%
+hotel/validators.py           19      0      8      0   100%
+----------------------------------------------------------------------
+TOTAL                        486     13     70      4    97%
